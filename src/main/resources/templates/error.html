@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="#{error.title}">Error</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <div class="card">
+    <h1><span th:text="#{error.title}">Error</span> <span th:text="${status}">500</span></h1>
+    <!-- Сторінку використовують і наші обробники (message), і стандартний /error Spring Boot (error) -->
+    <p th:text="${message} ?: ${error}">Something went wrong</p>
+    <!-- Для 403 показуємо зрозуміле пояснення, а не лише "Forbidden" -->
+    <p class="muted" th:if="${status == 403}" th:text="#{error.403}">Access denied</p>
+    <a class="btn" th:href="@{/}" th:text="#{error.back}">Back to home</a>
+  </div>
+</main>
+</body>
+</html>

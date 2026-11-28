@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="#{clients.title}">Clients</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <h1 th:text="#{clients.title}">Clients</h1>
+  <table>
+    <thead>
+      <tr>
+        <th th:text="#{clients.name}">Name</th>
+        <th th:text="#{clients.email}">Email</th>
+        <th th:text="#{clients.balance}">Balance</th>
+        <th th:text="#{clients.status}">Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="c : ${clients}">
+        <td th:text="${c.name}">Name</td>
+        <td th:text="${c.email}">email</td>
+        <td th:text="${c.balance}">0.00</td>
+        <td>
+          <span class="badge red" th:if="${blocked.contains(c.email)}" th:text="#{clients.blocked}">Blocked</span>
+          <span class="badge green" th:unless="${blocked.contains(c.email)}" th:text="#{clients.active}">Active</span>
+        </td>
+        <td>
+          <form class="inline" th:action="@{/clients/block}" method="post" th:unless="${blocked.contains(c.email)}">
+            <input type="hidden" name="email" th:value="${c.email}"/>
+            <button class="btn danger" type="submit" th:text="#{clients.block}">Block</button>
+          </form>
+          <form class="inline" th:action="@{/clients/unblock}" method="post" th:if="${blocked.contains(c.email)}">
+            <input type="hidden" name="email" th:value="${c.email}"/>
+            <button class="btn" type="submit" th:text="#{clients.unblock}">Unblock</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

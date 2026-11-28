@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="#{profile.title}">Profile</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <div class="card">
+    <h1 th:text="#{profile.title}">Profile</h1>
+    <div class="ok" th:if="${param.saved != null}" th:text="#{profile.saved}">Saved</div>
+
+    <form th:action="@{/client/profile}" th:object="${profile}" method="post">
+      <label th:text="#{profile.email}">Email</label>
+      <!-- email змінювати не можна, тому поле лише для читання (на сервері воно ігнорується) -->
+      <input type="text" th:value="${email}" readonly="readonly"/>
+
+      <label th:text="#{profile.name}">Name</label>
+      <input type="text" th:field="*{name}"/>
+      <small class="err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">error</small>
+
+      <label th:text="#{profile.balance}">Balance</label>
+      <input type="text" th:value="${profile.balance}" readonly="readonly"/>
+
+      <label th:text="#{profile.password}">New password</label>
+      <input type="password" th:field="*{password}"/>
+      <small class="muted" th:text="#{profile.password.hint}">Leave empty to keep the current password</small>
+
+      <div class="actions">
+        <button class="btn" type="submit" th:text="#{profile.save}">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Поповнення балансу (імітація оплати) -->
+  <div class="card">
+    <h2 th:text="#{profile.topup.title}">Top up balance</h2>
+    <div class="ok" th:if="${param.toppedUp != null}" th:text="#{profile.topup.done}">Balance topped up</div>
+    <div class="bad" th:if="${param.topupError != null}" th:text="#{profile.topup.error}">Invalid amount</div>
+    <form th:action="@{/client/topup}" method="post">
+      <label th:text="#{profile.topup.amount}">Amount</label>
+      <input type="number" name="amount" step="0.01" min="0.01" max="100000" required="required"/>
+      <div class="actions">
+        <button class="btn" type="submit" th:text="#{profile.topup.submit}">Top up</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Видалення акаунта: кнопка працює лише після відмітки галочки -->
+  <div class="card">
+    <form th:action="@{/client/delete}" method="post">
+      <label><input type="checkbox" required="required"/> <span th:text="#{profile.delete.confirm}">I understand that this cannot be undone</span></label>
+      <div class="actions">
+        <button class="btn danger" type="submit" th:text="#{profile.delete}">Delete my account</button>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="#{profile.title}">Profile</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <div class="card">
+    <h1 th:text="#{profile.title}">Profile</h1>
+    <div class="ok" th:if="${param.saved != null}" th:text="#{profile.saved}">Saved</div>
+
+    <form th:action="@{/employee/profile}" th:object="${profile}" method="post">
+      <label th:text="#{profile.email}">Email</label>
+      <input type="text" th:value="${email}" readonly="readonly"/>
+
+      <label th:text="#{profile.name}">Name</label>
+      <input type="text" th:field="*{name}"/>
+      <small class="err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">error</small>
+
+      <label th:text="#{profile.phone}">Phone</label>
+      <input type="text" th:field="*{phone}"/>
+
+      <label th:text="#{profile.birth}">Birth date</label>
+      <input type="date" th:field="*{birthDate}"/>
+      <small class="err" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}">error</small>
+
+      <label th:text="#{profile.password}">New password</label>
+      <input type="password" th:field="*{password}"/>
+      <small class="muted" th:text="#{profile.password.hint}">Leave empty to keep the current password</small>
+
+      <div class="actions">
+        <button class="btn" type="submit" th:text="#{profile.save}">Save</button>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="#{home.title}">Welcome</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <div class="ok" th:if="${param.logout != null}" th:text="#{login.logout}">Logged out</div>
+  <div class="ok" th:if="${param.deleted != null}" th:text="#{home.deleted}">Account deleted</div>
+  <div class="card">
+    <h1 th:text="#{home.welcome}">Welcome</h1>
+    <p th:text="#{home.subtitle}">Subtitle</p>
+    <div class="actions">
+      <a class="btn" th:href="@{/books}" sec:authorize="isAuthenticated()" th:text="#{home.books}">Browse books</a>
+      <a class="btn" th:href="@{/login}" sec:authorize="isAnonymous()" th:text="#{nav.login}">Log in</a>
+      <a class="btn secondary" th:href="@{/register}" sec:authorize="isAnonymous()" th:text="#{nav.register}">Register</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="#{cart.title}">Cart</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <h1 th:text="#{cart.title}">Cart</h1>
+
+  <!-- Повідомлення про помилки оформлення (приходять параметрами після redirect) -->
+  <div class="bad" th:if="${param.insufficient != null}" th:text="#{cart.insufficient}">Not enough funds</div>
+  <div class="bad" th:if="${param.blocked != null}" th:text="#{cart.blocked}">Account blocked</div>
+
+  <!-- Поточний баланс клієнта -->
+  <p>
+    <span th:text="#{cart.balance}">Your balance</span>:
+    <b th:text="${balance}">0.00</b>
+    <a th:href="@{/client/profile}" th:text="#{cart.topup}">Top up</a>
+  </p>
+
+  <p class="muted" th:if="${lines.isEmpty()}" th:text="#{cart.empty}">Your cart is empty</p>
+
+  <div th:unless="${lines.isEmpty()}">
+    <table>
+      <thead>
+        <tr>
+          <th th:text="#{books.name}">Title</th>
+          <th th:text="#{books.price}">Price</th>
+          <th th:text="#{books.quantity}">Quantity</th>
+          <th th:text="#{cart.subtotal}">Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="line : ${lines}">
+          <td th:text="${line.book.name}">Title</td>
+          <td th:text="${line.book.price}">10.00</td>
+          <td th:text="${line.quantity}">1</td>
+          <td th:text="${line.subtotal}">10.00</td>
+          <td>
+            <form class="inline" th:action="@{/cart/remove}" method="post">
+              <input type="hidden" name="bookName" th:value="${line.book.name}"/>
+              <button class="btn danger" type="submit" th:text="#{cart.remove}">Remove</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <h3><span th:text="#{cart.total}">Total</span>: <span th:text="${total}">0.00</span></h3>
+
+    <!-- Попередження, якщо коштів не вистачає (остаточну перевірку робить сервер) -->
+    <div class="bad" th:if="${total.compareTo(balance) gt 0}" th:text="#{cart.lowbalance}">Balance is lower than the total</div>
+
+    <form th:action="@{/cart/checkout}" method="post">
+      <button class="btn" type="submit" th:text="#{cart.checkout}">Place order</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

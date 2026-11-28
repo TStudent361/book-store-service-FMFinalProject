@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="${book.name}">Book</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <div class="card">
+    <h1 th:text="${book.name}">Title</h1>
+    <table>
+      <tr><th th:text="#{books.author}">Author</th><td th:text="${book.author}">Author</td></tr>
+      <tr><th th:text="#{books.genre}">Genre</th><td th:text="${book.genre}">Genre</td></tr>
+      <tr><th th:text="#{books.age}">Age</th><td th:text="${book.ageGroup}">ADULT</td></tr>
+      <tr><th th:text="#{books.language}">Language</th><td th:text="${book.language}">ENGLISH</td></tr>
+      <tr><th th:text="#{books.pages}">Pages</th><td th:text="${book.pages}">100</td></tr>
+      <tr><th th:text="#{books.published}">Published</th><td th:text="${book.publicationDate}">2020-01-01</td></tr>
+      <tr><th th:text="#{books.price}">Price</th><td th:text="${book.price}">10.00</td></tr>
+      <tr><th th:text="#{books.characteristics}">Characteristics</th><td th:text="${book.characteristics}">-</td></tr>
+      <tr><th th:text="#{books.description}">Description</th><td th:text="${book.description}">-</td></tr>
+    </table>
+
+    <!-- Клієнт: додати в кошик із вибором кількості -->
+    <form class="actions" th:action="@{/cart/add}" method="post" sec:authorize="hasRole('CLIENT')">
+      <input type="hidden" name="bookName" th:value="${book.name}"/>
+      <label th:text="#{books.quantity}">Quantity</label>
+      <input type="number" name="quantity" value="1" min="1" style="width:90px"/>
+      <button class="btn" type="submit" th:text="#{books.addtocart}">Add to cart</button>
+    </form>
+
+    <!-- Працівник: редагувати / видалити (з підтвердженням галочкою) -->
+    <div sec:authorize="hasRole('EMPLOYEE')">
+      <div class="actions">
+        <a class="btn secondary" th:href="@{/books/{n}/edit(n=${book.name})}" th:text="#{books.edit}">Edit</a>
+      </div>
+      <form class="actions" th:action="@{/books/{n}/delete(n=${book.name})}" method="post">
+        <label><input type="checkbox" required="required"/> <span th:text="#{books.confirm.delete}">I confirm deletion</span></label>
+        <button class="btn danger" type="submit" th:text="#{books.delete}">Delete</button>
+      </form>
+    </div>
+
+    <div class="actions">
+      <a th:href="@{/books}" th:text="#{books.back}">Back</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

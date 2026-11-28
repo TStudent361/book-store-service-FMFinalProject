@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="${isNew} ? #{books.new.title} : #{books.edit.title}">Book</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <div class="card">
+    <h1 th:text="${isNew} ? #{books.new.title} : #{books.edit.title}">Book</h1>
+
+    <!-- Одна форма для двох режимів: нова книга / редагування -->
+    <form th:object="${book}" method="post"
+          th:action="${isNew} ? @{/books/new} : @{/books/{n}/edit(n=${originalName})}">
+
+      <label th:text="#{books.name}">Title</label>
+      <input type="text" th:field="*{name}"/>
+      <small class="err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">error</small>
+
+      <label th:text="#{books.author}">Author</label>
+      <input type="text" th:field="*{author}"/>
+      <small class="err" th:if="${#fields.hasErrors('author')}" th:errors="*{author}">error</small>
+
+      <label th:text="#{books.genre}">Genre</label>
+      <input type="text" th:field="*{genre}"/>
+      <small class="err" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}">error</small>
+
+      <label th:text="#{books.age}">Age group</label>
+      <select th:field="*{ageGroup}">
+        <option th:each="g : ${ageGroups}" th:value="${g}" th:text="${g}">ADULT</option>
+      </select>
+      <small class="err" th:if="${#fields.hasErrors('ageGroup')}" th:errors="*{ageGroup}">error</small>
+
+      <label th:text="#{books.language}">Language</label>
+      <select th:field="*{language}">
+        <option th:each="l : ${languages}" th:value="${l}" th:text="${l}">ENGLISH</option>
+      </select>
+      <small class="err" th:if="${#fields.hasErrors('language')}" th:errors="*{language}">error</small>
+
+      <label th:text="#{books.price}">Price</label>
+      <input type="number" step="0.01" th:field="*{price}"/>
+      <small class="err" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">error</small>
+
+      <label th:text="#{books.pages}">Pages</label>
+      <input type="number" th:field="*{pages}"/>
+      <small class="err" th:if="${#fields.hasErrors('pages')}" th:errors="*{pages}">error</small>
+
+      <label th:text="#{books.published}">Publication date</label>
+      <input type="date" th:field="*{publicationDate}"/>
+      <small class="err" th:if="${#fields.hasErrors('publicationDate')}" th:errors="*{publicationDate}">error</small>
+
+      <label th:text="#{books.characteristics}">Characteristics</label>
+      <input type="text" th:field="*{characteristics}"/>
+
+      <label th:text="#{books.description}">Description</label>
+      <textarea rows="4" th:field="*{description}"></textarea>
+
+      <div class="actions">
+        <button class="btn" type="submit" th:text="#{books.save}">Save</button>
+        <a class="btn secondary" th:href="@{/books}" th:text="#{books.cancel}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

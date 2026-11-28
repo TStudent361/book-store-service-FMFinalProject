@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="#{orders.title}">My orders</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <h1 th:text="#{orders.title}">My orders</h1>
+
+  <!-- Результати дій (параметри після redirect) -->
+  <div class="ok" th:if="${param.ordered != null}" th:text="#{orders.created}">Order placed</div>
+  <div class="ok" th:if="${param.cancelled != null}" th:text="#{orders.cancelled}">Order cancelled</div>
+  <div class="bad" th:if="${param.notCancellable != null}" th:text="#{orders.notcancellable}">Cannot cancel</div>
+
+  <p class="muted" th:if="${orders.isEmpty()}" th:text="#{orders.empty}">No orders yet</p>
+
+  <table th:unless="${orders.isEmpty()}">
+    <thead>
+      <tr>
+        <th th:text="#{orders.date}">Date</th>
+        <th th:text="#{orders.items}">Books</th>
+        <th th:text="#{orders.price}">Total</th>
+        <th th:text="#{orders.status}">Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="o : ${orders}">
+        <td th:text="${#temporals.format(o.orderDate, 'yyyy-MM-dd HH:mm')}">2026-01-01 10:00</td>
+        <td>
+          <div th:each="i : ${o.bookItems}" th:text="${i.bookName} + ' x ' + ${i.quantity}">Book x 1</div>
+        </td>
+        <td th:text="${o.price}">0.00</td>
+        <td>
+          <span class="badge green" th:if="${o.employeeEmail != null}" th:text="#{orders.confirmed}">Confirmed</span>
+          <span class="badge red" th:if="${o.employeeEmail == null}" th:text="#{orders.pending}">Pending</span>
+        </td>
+        <td>
+          <!-- Скасувати можна лише замовлення, яке ще не підтвердив працівник -->
+          <form class="inline" th:action="@{/orders/{id}/cancel(id=${o.id})}" method="post"
+                th:if="${o.employeeEmail == null}">
+            <button class="btn danger" type="submit" th:text="#{orders.cancel}">Cancel order</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

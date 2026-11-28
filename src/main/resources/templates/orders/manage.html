@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="#{orders.manage.title}">Orders</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <h1 th:text="#{orders.pending.title}">Orders waiting for confirmation</h1>
+
+  <!-- Результат останньої дії працівника (параметри після redirect) -->
+  <div class="ok" th:if="${param.confirmed != null}" th:text="#{orders.manage.done}">Order confirmed</div>
+  <div class="bad" th:if="${param.insufficient != null}" th:text="#{orders.manage.insufficient}">Not enough funds</div>
+  <div class="bad" th:if="${param.blocked != null}" th:text="#{orders.manage.blocked}">Client is blocked</div>
+
+  <p class="muted" th:if="${pending.isEmpty()}" th:text="#{orders.empty}">No orders</p>
+
+  <table th:unless="${pending.isEmpty()}">
+    <thead>
+      <tr>
+        <th th:text="#{orders.client}">Client</th>
+        <th th:text="#{orders.date}">Date</th>
+        <th th:text="#{orders.items}">Books</th>
+        <th th:text="#{orders.price}">Total</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="o : ${pending}">
+        <td>
+          <span th:text="${o.clientEmail}">client@example.com</span>
+          <!-- Позначка, якщо клієнта заблоковано -->
+          <span class="badge red" th:if="${blocked.contains(o.clientEmail)}" th:text="#{clients.blocked}">Blocked</span>
+        </td>
+        <td th:text="${#temporals.format(o.orderDate, 'yyyy-MM-dd HH:mm')}">2026-01-01 10:00</td>
+        <td>
+          <div th:each="i : ${o.bookItems}" th:text="${i.bookName} + ' x ' + ${i.quantity}">Book x 1</div>
+        </td>
+        <td th:text="${o.price}">0.00</td>
+        <td>
+          <!-- Для заблокованого клієнта кнопку підтвердження не показуємо -->
+          <form class="inline" th:action="@{/orders/{id}/confirm(id=${o.id})}" method="post"
+                th:unless="${blocked.contains(o.clientEmail)}">
+            <button class="btn" type="submit" th:text="#{orders.confirm}">Confirm</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 th:text="#{orders.mine.title}">Orders confirmed by me</h2>
+  <p class="muted" th:if="${confirmed.isEmpty()}" th:text="#{orders.empty}">No orders</p>
+  <table th:unless="${confirmed.isEmpty()}">
+    <thead>
+      <tr>
+        <th th:text="#{orders.client}">Client</th>
+        <th th:text="#{orders.date}">Date</th>
+        <th th:text="#{orders.items}">Books</th>
+        <th th:text="#{orders.price}">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="o : ${confirmed}">
+        <td th:text="${o.clientEmail}">client@example.com</td>
+        <td th:text="${#temporals.format(o.orderDate, 'yyyy-MM-dd HH:mm')}">2026-01-01 10:00</td>
+        <td>
+          <div th:each="i : ${o.bookItems}" th:text="${i.bookName} + ' x ' + ${i.quantity}">Book x 1</div>
+        </td>
+        <td th:text="${o.price}">0.00</td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

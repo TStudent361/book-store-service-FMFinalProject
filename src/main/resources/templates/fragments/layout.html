@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  Спільні частини всіх сторінок:
+   - fragment "head"   : <head> з назвою сторінки та стилями (CSS вбудований, бо статичні файли вимкнені)
+   - fragment "navbar" : верхнє меню; пункти показуються залежно від ролі
+-->
+<head th:fragment="head(title)">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:replace="${title}">Book Store</title>
+  <style>
+    body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f5f6f8;color:#222}
+    .navbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:#1f3a5f;padding:10px 24px;color:#fff}
+    .navbar a,.navbar button.link{color:#fff;text-decoration:none;background:none;border:0;cursor:pointer;font:inherit;padding:0}
+    .navbar a:hover,.navbar button.link:hover{text-decoration:underline}
+    .brand{font-weight:700;font-size:1.15em}
+    .spacer{flex:1}
+    .container{max-width:1000px;margin:24px auto;padding:0 16px}
+    .card{background:#fff;padding:20px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:16px}
+    table{width:100%;border-collapse:collapse;background:#fff}
+    th,td{padding:8px 10px;border-bottom:1px solid #e3e6ea;text-align:left;vertical-align:top}
+    th{background:#eef1f5}
+    .btn{display:inline-block;padding:6px 14px;background:#1f6feb;color:#fff;border:0;border-radius:4px;cursor:pointer;text-decoration:none;font:inherit}
+    .btn.danger{background:#c62828}
+    .btn.secondary{background:#6b7280}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+    label{display:block;margin-top:10px;font-weight:600}
+    input,select,textarea{width:100%;padding:6px 8px;box-sizing:border-box;border:1px solid #c5cad1;border-radius:4px;font:inherit}
+    input[type=checkbox]{width:auto}
+    .inline{display:inline}
+    .err{color:#c62828;font-size:.85em}
+    .ok{background:#e6f4ea;color:#1e6b2e;padding:8px 12px;border-radius:4px;margin-bottom:12px}
+    .bad{background:#fdecea;color:#b71c1c;padding:8px 12px;border-radius:4px;margin-bottom:12px}
+    .muted{color:#6b7280}
+    .badge{padding:2px 8px;border-radius:10px;font-size:.85em}
+    .badge.red{background:#fdecea;color:#b71c1c}
+    .badge.green{background:#e6f4ea;color:#1e6b2e}
+  </style>
+</head>
+<body>
+<nav th:fragment="navbar" class="navbar">
+  <a class="brand" th:href="@{/}" th:text="#{app.title}">Book Store</a>
+
+  <a th:href="@{/books}" sec:authorize="isAuthenticated()" th:text="#{nav.books}">Books</a>
+
+  <!-- Тільки клієнт -->
+  <a th:href="@{/cart}" sec:authorize="hasRole('CLIENT')" th:text="#{nav.cart}">Cart</a>
+  <a th:href="@{/orders}" sec:authorize="hasRole('CLIENT')" th:text="#{nav.orders}">Orders</a>
+  <a th:href="@{/client/profile}" sec:authorize="hasRole('CLIENT')" th:text="#{nav.profile}">Profile</a>
+
+  <!-- Тільки працівник -->
+  <a th:href="@{/orders/manage}" sec:authorize="hasRole('EMPLOYEE')" th:text="#{nav.orders}">Orders</a>
+  <a th:href="@{/clients}" sec:authorize="hasRole('EMPLOYEE')" th:text="#{nav.clients}">Clients</a>
+  <a th:href="@{/employee/profile}" sec:authorize="hasRole('EMPLOYEE')" th:text="#{nav.profile}">Profile</a>
+
+  <span class="spacer"></span>
+
+  <!-- Перемикач мови: ?lang=... обробляє LocaleChangeInterceptor -->
+  <span><a href="?lang=en">EN</a> | <a href="?lang=uk">UK</a></span>
+
+  <!-- Гість -->
+  <a th:href="@{/login}" sec:authorize="isAnonymous()" th:text="#{nav.login}">Log in</a>
+  <a th:href="@{/register}" sec:authorize="isAnonymous()" th:text="#{nav.register}">Register</a>
+
+  <!-- Користувач увійшов: показуємо email і кнопку виходу (POST + CSRF) -->
+  <span sec:authorize="isAuthenticated()">
+    <span sec:authentication="name">user</span>
+    <form class="inline" th:action="@{/logout}" method="post">
+      <button type="submit" class="link" th:text="#{nav.logout}">Log out</button>
+    </form>
+  </span>
+</nav>
+</body>
+</html>

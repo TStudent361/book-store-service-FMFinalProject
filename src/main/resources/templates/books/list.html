@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(~{::title})}">
+  <title th:text="#{books.title}">Books</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+  <h1 th:text="#{books.title}">Books</h1>
+  <div class="ok" th:if="${param.added != null}" th:text="#{cart.added}">Added to cart</div>
+  <div class="bad" th:if="${param.cartFull != null}" th:text="#{cart.full}">Cart is full</div>
+
+  <div class="actions" sec:authorize="hasRole('EMPLOYEE')">
+    <a class="btn" th:href="@{/books/new}" th:text="#{books.add}">Add book</a>
+  </div>
+
+  <!-- Пошук, сортування, розмір сторінки. Форма GET: усе потрапляє в адресу сторінки. -->
+  <form class="card" th:action="@{/books}" method="get">
+    <label th:text="#{books.search}">Search</label>
+    <input type="text" name="q" th:value="${q}" th:placeholder="#{books.search.placeholder}"/>
+    <div class="actions">
+      <span>
+        <label th:text="#{books.sort}">Sort by</label>
+        <select name="sort" style="width:auto">
+          <option value="name" th:selected="${sort == 'name'}" th:text="#{books.name}">Title</option>
+          <option value="author" th:selected="${sort == 'author'}" th:text="#{books.author}">Author</option>
+          <option value="genre" th:selected="${sort == 'genre'}" th:text="#{books.genre}">Genre</option>
+          <option value="price" th:selected="${sort == 'price'}" th:text="#{books.price}">Price</option>
+          <option value="publicationDate" th:selected="${sort == 'publicationDate'}" th:text="#{books.published}">Published</option>
+        </select>
+      </span>
+      <span>
+        <label>&#160;</label>
+        <select name="dir" style="width:auto">
+          <option value="asc" th:selected="${dir == 'asc'}" th:text="#{books.dir.asc}">Ascending</option>
+          <option value="desc" th:selected="${dir == 'desc'}" th:text="#{books.dir.desc}">Descending</option>
+        </select>
+      </span>
+      <span>
+        <label th:text="#{books.pagesize}">Per page</label>
+        <select name="size" style="width:auto">
+          <option th:each="s : ${sizes}" th:value="${s}" th:text="${s}" th:selected="${s == size}">5</option>
+        </select>
+      </span>
+      <span>
+        <label>&#160;</label>
+        <button class="btn" type="submit" th:text="#{books.apply}">Apply</button>
+        <a class="btn secondary" th:href="@{/books}" th:text="#{books.reset}">Reset</a>
+      </span>
+    </div>
+  </form>
+
+  <p class="muted" th:text="#{books.found(${booksPage.totalElements})}">Found: 0</p>
+  <p class="muted" th:if="${books.isEmpty()}" th:text="#{books.noresults}">No books match your search.</p>
+
+  <table th:unless="${books.isEmpty()}">
+    <thead>
+      <tr>
+        <!-- Клік по заголовку сортує за цим полем; повторний клік змінює напрям -->
+        <th>
+          <a th:href="@{/books(q=${q},sort='name',dir=${sort == 'name' and dir == 'asc' ? 'desc' : 'asc'},size=${size})}" th:text="#{books.name}">Title</a>
+          <span th:if="${sort == 'name'}" th:text="${dir == 'asc' ? '▲' : '▼'}">▲</span>
+        </th>
+        <th>
+          <a th:href="@{/books(q=${q},sort='author',dir=${sort == 'author' and dir == 'asc' ? 'desc' : 'asc'},size=${size})}" th:text="#{books.author}">Author</a>
+          <span th:if="${sort == 'author'}" th:text="${dir == 'asc' ? '▲' : '▼'}">▲</span>
+        </th>
+        <th>
+          <a th:href="@{/books(q=${q},sort='genre',dir=${sort == 'genre' and dir == 'asc' ? 'desc' : 'asc'},size=${size})}" th:text="#{books.genre}">Genre</a>
+          <span th:if="${sort == 'genre'}" th:text="${dir == 'asc' ? '▲' : '▼'}">▲</span>
+        </th>
+        <th th:text="#{books.age}">Age</th>
+        <th>
+          <a th:href="@{/books(q=${q},sort='price',dir=${sort == 'price' and dir == 'asc' ? 'desc' : 'asc'},size=${size})}" th:text="#{books.price}">Price</a>
+          <span th:if="${sort == 'price'}" th:text="${dir == 'asc' ? '▲' : '▼'}">▲</span>
+        </th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="b : ${books}">
+        <td><a th:href="@{/books/{n}(n=${b.name})}" th:text="${b.name}">Title</a></td>
+        <td th:text="${b.author}">Author</td>
+        <td th:text="${b.genre}">Genre</td>
+        <td th:text="${b.ageGroup}">ADULT</td>
+        <td th:text="${b.price}">10.00</td>
+        <td>
+          <!-- Швидке додавання в кошик (тільки клієнт), кількість 1 -->
+          <form class="inline" th:action="@{/cart/add}" method="post" sec:authorize="hasRole('CLIENT')">
+            <input type="hidden" name="bookName" th:value="${b.name}"/>
+            <input type="hidden" name="quantity" value="1"/>
+            <button class="btn" type="submit" th:text="#{books.addtocart}">Add to cart</button>
+          </form>
+          <a class="btn secondary" th:href="@{/books/{n}/edit(n=${b.name})}" sec:authorize="hasRole('EMPLOYEE')" th:text="#{books.edit}">Edit</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Навігація по сторінках (показується, якщо сторінок більше однієї) -->
+  <div class="actions" th:if="${booksPage.totalPages > 1}">
+    <a class="btn secondary" th:unless="${booksPage.first}"
+       th:href="@{/books(q=${q},sort=${sort},dir=${dir},size=${size},page=${booksPage.number - 1})}" th:text="#{books.prev}">Previous</a>
+
+    <!-- Номери сторінок; поточна підсвічена -->
+    <th:block th:each="i : ${#numbers.sequence(0, booksPage.totalPages - 1)}">
+      <span th:if="${i == booksPage.number}" class="btn" th:text="${i + 1}">1</span>
+      <a th:unless="${i == booksPage.number}" class="btn secondary"
+         th:href="@{/books(q=${q},sort=${sort},dir=${dir},size=${size},page=${i})}" th:text="${i + 1}">1</a>
+    </th:block>
+
+    <a class="btn secondary" th:unless="${booksPage.last}"
+       th:href="@{/books(q=${q},sort=${sort},dir=${dir},size=${size},page=${booksPage.number + 1})}" th:text="#{books.next}">Next</a>
+    <span class="muted" th:text="#{books.page(${booksPage.number + 1},${booksPage.totalPages})}">Page 1 of 1</span>
+  </div>
+</main>
+</body>
+</html>
